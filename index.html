@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="theme-color" content="#1a56db"/>
+<title>FieldTrack — Rajasthan Field Sales</title>
+<style>
+:root{
+  --blue:#1a56db;--blue-light:#dbeafe;--blue-dark:#1240a8;--blue-mid:#2563eb;
+  --green:#059669;--green-light:#d1fae5;
+  --red:#dc2626;--red-light:#fee2e2;
+  --amber:#d97706;--amber-light:#fef3c7;
+  --purple:#7c3aed;--purple-light:#ede9fe;
+  --gray-0:#fff;--gray-1:#f8fafc;--gray-2:#f1f5f9;--gray-3:#e2e8f0;
+  --gray-4:#cbd5e1;--gray-5:#94a3b8;--gray-6:#64748b;--gray-7:#475569;
+  --gray-8:#334155;--gray-9:#1e293b;
+  --radius:12px;--radius-sm:8px;
+  --shadow:0 1px 4px rgba(0,0,0,.08);--shadow-md:0 4px 16px rgba(0,0,0,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--gray-1);color:var(--gray-9);font-size:14px}
+.screen{display:none;flex-direction:column;height:100vh;overflow:hidden}
+.screen.active{display:flex}
+.scroll-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:84px}
+.scroll-body-no-nav{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:16px}
+.topbar{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-mid) 100%);color:#fff;padding:14px 16px 13px;display:flex;align-items:center;gap:10px;flex-shrink:0;box-shadow:0 2px 8px rgba(26,86,219,.25)}
+.topbar-back{background:rgba(255,255,255,.15);border:none;color:#fff;font-size:20px;cursor:pointer;padding:4px 10px;border-radius:var(--radius-sm);line-height:1}
+.topbar-title{font-size:17px;font-weight:700;flex:1;letter-spacing:-.2px}
+.topbar-sub{font-size:11px;opacity:.75;margin-top:1px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--gray-0);border-top:1px solid var(--gray-3);display:flex;z-index:100;box-shadow:0 -2px 12px rgba(0,0,0,.07)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:9px 4px 11px;border:none;background:none;cursor:pointer;color:var(--gray-5);font-size:10px;font-weight:500;gap:3px;position:relative;transition:color .15s}
+.nav-btn.active{color:var(--blue)}
+.nav-icon{font-size:22px;line-height:1}
+.nav-badge{position:absolute;top:6px;right:calc(50% - 18px);background:var(--red);color:#fff;font-size:9px;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--gray-0)}
+.card{background:var(--gray-0);border-radius:var(--radius);margin:10px 14px;box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--gray-3)}
+.card-header{padding:11px 16px 9px;font-size:11px;font-weight:700;color:var(--gray-6);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--gray-2);display:flex;align-items:center;justify-content:space-between}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 14px}
+.stat-card{background:var(--gray-0);border-radius:var(--radius);padding:14px 15px 13px;box-shadow:var(--shadow);border:1px solid var(--gray-3);position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius) var(--radius) 0 0;background:var(--gray-3)}
+.stat-card.s-blue::after{background:var(--blue)}
+.stat-card.s-green::after{background:var(--green)}
+.stat-card.s-amber::after{background:var(--amber)}
+.stat-card.s-purple::after{background:var(--purple)}
+.stat-label{font-size:11px;color:var(--gray-6);margin-bottom:5px;font-weight:500}
+.stat-val{font-size:26px;font-weight:800;color:var(--gray-9);letter-spacing:-.5px;line-height:1}
+.stat-val.green{color:var(--green)}.stat-val.amber{color:var(--amber)}.stat-val.blue{color:var(--blue)}.stat-val.purple{color:var(--purple)}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-green{background:var(--green-light);color:#065f46}
+.badge-amber{background:var(--amber-light);color:#92400e}
+.badge-red{background:var(--red-light);color:#991b1b}
+.badge-blue{background:var(--blue-light);color:var(--blue-dark)}
+.badge-gray{background:var(--gray-2);color:var(--gray-7)}
+.list-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--gray-2);transition:background .12s}
+.list-row:last-child{border-bottom:none}
+.list-row-tap{cursor:pointer}
+.list-row-tap:active{background:var(--gray-1)}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:var(--radius);font-size:15px;font-weight:700;cursor:pointer;border:none;width:100%;transition:all .15s}
+.btn:active{transform:scale(.98);opacity:.92}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(26,86,219,.3)}
+.btn-primary:active{background:var(--blue-dark)}
+.btn-success{background:var(--green);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-amber{background:var(--amber);color:#fff}
+.btn-outline{background:var(--gray-0);color:var(--gray-8);border:1.5px solid var(--gray-4)}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:var(--radius-sm);display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;border:none;font-weight:700}
+.btn-sm:active{transform:scale(.96)}
+.fab{position:fixed;bottom:80px;right:18px;width:58px;height:58px;border-radius:29px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 16px rgba(26,86,219,.45);border:none;cursor:pointer;z-index:99}
+.fab:active{transform:scale(.9)}
+.form-section{padding:16px 14px 0}
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:700;color:var(--gray-7);margin-bottom:6px;display:block;letter-spacing:.2px}
+.form-input{width:100%;padding:11px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--gray-3);font-size:15px;background:var(--gray-0);color:var(--gray-9);transition:border-color .15s,box-shadow .15s}
+.form-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.12)}
+.form-input::placeholder{color:var(--gray-4)}
+select.form-input{appearance:none;-webkit-appearance:none}
+textarea.form-input{resize:none}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 15px;border-radius:20px;font-size:13px;font-weight:600;border:1.5px solid var(--gray-3);background:var(--gray-0);color:var(--gray-7);cursor:pointer;transition:all .15s}
+.chip:active{transform:scale(.96)}
+.chip.selected{background:var(--blue-light);color:var(--blue-dark);border-color:var(--blue)}
+.gps-bar{display:flex;align-items:center;gap:9px;background:var(--blue-light);border-radius:var(--radius-sm);padding:10px 13px;margin-bottom:14px;font-size:13px;color:var(--blue-dark);font-weight:500;border:1px solid rgba(26,86,219,.15)}
+.gps-bar.error{background:var(--red-light);color:#991b1b;border-color:rgba(220,38,38,.15)}
+.gps-dot{width:9px;height:9px;border-radius:50%;background:var(--blue);flex-shrink:0;animation:pulse 1.4s infinite}
+.gps-dot.fixed{animation:none;background:var(--green)}
+.gps-dot.error{background:var(--red);animation:none}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.checkin-card{margin:12px 14px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-md);cursor:pointer}
+.checkin-card:active{transform:scale(.99)}
+.checkin-in{background:linear-gradient(135deg,#059669 0%,#10b981 100%);color:#fff}
+.checkin-out{background:linear-gradient(135deg,#1a56db 0%,#3b82f6 100%);color:#fff}
+.checkin-done{background:linear-gradient(135deg,#475569 0%,#64748b 100%);color:#fff}
+.checkin-inner{padding:18px 20px;display:flex;align-items:center;gap:14px}
+.checkin-icon{font-size:38px}
+.checkin-label{font-size:18px;font-weight:800}
+.checkin-sub{font-size:12px;opacity:.85;margin-top:3px}
+.checkin-arrow{margin-left:auto;font-size:24px;opacity:.6}
+.toast{position:fixed;bottom:94px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--gray-9);color:#fff;padding:11px 22px;border-radius:24px;font-size:13px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:999;white-space:nowrap;max-width:90vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty-state{text-align:center;padding:48px 24px;color:var(--gray-5)}
+.empty-icon{font-size:52px;margin-bottom:12px}
+.empty-title{font-size:16px;font-weight:700;color:var(--gray-6);margin-bottom:6px}
+.empty-sub{font-size:14px;color:var(--gray-5)}
+.page-strip{background:var(--gray-1);padding:12px 14px 4px}
+.page-strip-title{font-size:11px;font-weight:800;color:var(--gray-5);text-transform:uppercase;letter-spacing:.6px}
+.approve-card{background:var(--gray-0);border-radius:var(--radius);margin:10px 14px;box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--gray-3)}
+.approve-header{padding:14px 16px 11px;border-bottom:1px solid var(--gray-2)}
+.approve-amount{font-size:30px;font-weight:900;color:var(--gray-9);letter-spacing:-.5px}
+.approve-actions{display:flex;gap:10px;padding:8px 16px 14px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:200;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.modal-overlay.open{display:flex}
+.modal-sheet{background:var(--gray-0);border-radius:20px 20px 0 0;width:100%;max-height:88vh;overflow-y:auto;padding:0 0 32px;animation:slideUp .22s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--gray-3);border-radius:2px;margin:12px auto 16px}
+.modal-title{font-size:17px;font-weight:800;padding:0 16px 12px;border-bottom:1px solid var(--gray-2);margin-bottom:4px}
+.fuel-meta{font-size:12px;color:var(--gray-5);margin-top:5px;display:flex;gap:12px;flex-wrap:wrap}
+/* PIN */
+.pin-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;background:var(--gray-0)}
+.pin-avatar{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;margin-bottom:12px}
+.pin-name{font-size:20px;font-weight:800;color:var(--gray-9);margin-bottom:4px}
+.pin-role{font-size:13px;color:var(--gray-5);margin-bottom:28px;text-align:center}
+.pin-dots{display:flex;gap:14px;margin-bottom:32px}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--gray-4);transition:all .15s}
+.pin-dot.filled{background:var(--blue);border-color:var(--blue)}
+.pin-dot.error{background:var(--red);border-color:var(--red);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:280px}
+.pin-key{height:64px;border-radius:var(--radius);border:1.5px solid var(--gray-3);background:var(--gray-0);font-size:22px;font-weight:700;color:var(--gray-9);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;box-shadow:var(--shadow)}
+.pin-key:active{background:var(--blue-light);border-color:var(--blue);transform:scale(.94)}
+.pin-key.del{font-size:18px;color:var(--gray-6)}
+.pin-key.empty{border:none;background:transparent;box-shadow:none;cursor:default}
+.pin-error-msg{font-size:13px;color:var(--red);font-weight:600;margin-top:-16px;margin-bottom:16px;min-height:18px;text-align:center}
+/* Login */
+.login-wrap{flex:1;display:flex;flex-direction:column;padding:28px 16px;background:var(--gray-1);overflow-y:auto}
+.login-logo{width:72px;height:72px;background:var(--blue);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 14px;box-shadow:0 6px 20px rgba(26,86,219,.35)}
+.login-title{font-size:30px;font-weight:900;color:var(--gray-9);letter-spacing:-.8px;text-align:center}
+.login-sub{font-size:14px;color:var(--gray-5);margin-top:5px;font-weight:500;text-align:center}
+.login-card{background:var(--gray-0);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--gray-3)}
+.login-section-title{font-size:11px;font-weight:800;color:var(--gray-5);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px}
+.emp-login-row{display:flex;align-items:center;gap:12px;padding:12px 13px;background:var(--gray-1);border-radius:var(--radius-sm);margin-bottom:8px;cursor:pointer;border:1.5px solid var(--gray-3);transition:all .15s}
+.emp-login-row:active{border-color:var(--blue);background:var(--blue-light);transform:scale(.99)}
+.emp-login-row:last-child{margin-bottom:0}
+.emp-login-name{font-size:15px;font-weight:700;color:var(--gray-9)}
+.emp-login-role{font-size:12px;color:var(--gray-5);margin-top:1px}
+.divider{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:12px;color:var(--gray-4);font-weight:600}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--gray-3)}
+.lock-chip{display:inline-flex;align-items:center;gap:4px;background:var(--green-light);color:#065f46;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.no-chip{display:inline-flex;align-items:center;gap:4px;background:var(--gray-2);color:var(--gray-6);padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700}
+/* Map */
+.map-placeholder{background:linear-gradient(135deg,#1e3a5f 0%,#1a56db 100%);height:260px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.map-grid{position:absolute;inset:0;opacity:.08;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);background-size:30px 30px}
+.emp-pin{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.emp-pin-circle{width:36px;height:36px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.emp-pin-label{background:rgba(0,0,0,.65);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;margin-top:3px;white-space:nowrap}
+.emp-pin-pulse{position:absolute;width:36px;height:36px;border-radius:50%;animation:gpsRing 2s infinite}
+@keyframes gpsRing{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%{box-shadow:0 0 0 18px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.4s infinite;flex-shrink:0}
+.section-header{padding:12px 14px 4px;font-size:11px;font-weight:800;color:var(--gray-5);text-transform:uppercase;letter-spacing:.6px}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- ══ LOGIN ══ -->
+<div class="screen active" id="scr-login">
+  <div class="login-wrap">
+    <div style="text-align:center;margin-bottom:24px">
+      <div class="login-logo">📍</div>
+      <div class="login-title">FieldTrack</div>
+      <div class="login-sub">Visit · Attendance · Fuel Claims</div>
+      <div style="display:inline-flex;gap:6px;align-items:center;background:var(--blue-light);color:var(--blue-dark);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-top:8px">🏢 Rajasthan Field Sales</div>
+    </div>
+    <div class="login-card">
+      <div class="login-section-title">👤 Employee Login</div>
+      <div id="emp-login-list"></div>
+    </div>
+    <div class="divider">ya</div>
+    <button class="btn btn-primary" onclick="startManagerLogin()" style="margin-bottom:14px">🛡️ Manager / Admin Login</button>
+    <div style="background:var(--blue-light);border-radius:var(--radius-sm);padding:10px 13px;font-size:12px;color:var(--blue-dark);font-weight:600;display:flex;gap:8px;align-items:flex-start">
+      <span style="font-size:15px">🔐</span>
+      <div><b>Device Security:</b> Har employee sirf apne registered device se login kar sakta hai. Nayi device pe manager OTP required hai.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PIN SCREEN ══ -->
+<div class="screen" id="scr-pin">
+  <div class="topbar">
+    <button class="topbar-back" onclick="showScreen('scr-login')">‹</button>
+    <div class="topbar-title" id="pin-topbar-title">Login</div>
+  </div>
+  <div class="pin-screen">
+    <div class="pin-avatar" id="pin-avatar"></div>
+    <div class="pin-name" id="pin-name-label"></div>
+    <div class="pin-role" id="pin-role-label"></div>
+    <div id="device-status-msg" style="margin-bottom:16px;font-size:12px;text-align:center"></div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-error-msg" id="pin-error"></div>
+    <div class="pin-keypad">
+      <button class="pin-key" onclick="pinPress('1')">1</button><button class="pin-key" onclick="pinPress('2')">2</button><button class="pin-key" onclick="pinPress('3')">3</button>
+      <button class="pin-key" onclick="pinPress('4')">4</button><button class="pin-key" onclick="pinPress('5')">5</button><button class="pin-key" onclick="pinPress('6')">6</button>
+      <button class="pin-key" onclick="pinPress('7')">7</button><button class="pin-key" onclick="pinPress('8')">8</button><button class="pin-key" onclick="pinPress('9')">9</button>
+      <button class="pin-key empty"></button><button class="pin-key" onclick="pinPress('0')">0</button><button class="pin-key del" onclick="pinDelete()">⌫</button>
+    </div>
+    <div id="device-otp-section" style="display:none;margin-top:20px;width:100%;max-width:280px">
+      <div style="background:var(--amber-light);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px;font-size:12px;color:#92400e;font-weight:600;text-align:center">⚠️ Nayi device detect hui. Manager se 6-digit OTP lein.</div>
+      <input class="form-input" id="otp-input" placeholder="Manager OTP daalo" style="text-align:center;font-size:20px;letter-spacing:10px" maxlength="6" type="number"/>
+      <button class="btn btn-amber" onclick="verifyOTP()" style="margin-top:10px">✅ Verify Karo</button>
+    </div>
+    <div style="margin-top:20px;font-size:12px;color:var(--gray-5);text-align:center" id="pin-hint"></div>
+  </div>
+</div>
+
+<!-- ══ SET PIN ══ -->
+<div class="screen" id="scr-set-pin">
+  <div class="topbar">
+    <button class="topbar-back" onclick="showScreen('scr-login')">‹</button>
+    <div class="topbar-title" id="setpin-title">PIN Set Karo</div>
+  </div>
+  <div class="pin-screen">
+    <div class="pin-avatar" id="setpin-avatar"></div>
+    <div class="pin-name" id="setpin-name-label"></div>
+    <div class="pin-role" id="setpin-step-label" style="font-size:14px;color:var(--blue-dark);font-weight:600;margin-bottom:28px;text-align:center"></div>
+    <div class="pin-dots" id="setpin-dots">
+      <div class="pin-dot" id="sp0"></div><div class="pin-dot" id="sp1"></div>
+      <div class="pin-dot" id="sp2"></div><div class="pin-dot" id="sp3"></div>
+    </div>
+    <div class="pin-error-msg" id="setpin-error"></div>
+    <div class="pin-keypad">
+      <button class="pin-key" onclick="setPinPress('1')">1</button><button class="pin-key" onclick="setPinPress('2')">2</button><button class="pin-key" onclick="setPinPress('3')">3</button>
+      <button class="pin-key" onclick="setPinPress('4')">4</button><button class="pin-key" onclick="setPinPress('5')">5</button><button class="pin-key" onclick="setPinPress('6')">6</button>
+      <button class="pin-key" onclick="setPinPress('7')">7</button><button class="pin-key" onclick="setPinPress('8')">8</button><button class="pin-key" onclick="setPinPress('9')">9</button>
+      <button class="pin-key empty"></button><button class="pin-key" onclick="setPinPress('0')">0</button><button class="pin-key del" onclick="setPinDelete()">⌫</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EMPLOYEE HOME ══ -->
+<div class="screen" id="scr-emp">
+  <div class="topbar">
+    <span style="font-size:24px">👤</span>
+    <div>
+      <div class="topbar-title" id="emp-topbar-name">Employee</div>
+      <div class="topbar-sub" id="emp-topbar-sub">FieldTrack</div>
+    </div>
+    <button onclick="logout()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.9);font-size:12px;cursor:pointer;padding:5px 11px;border-radius:var(--radius-sm);font-weight:600;margin-left:auto">Logout</button>
+  </div>
+  <div class="scroll-body">
+    <div id="checkin-wrap"></div>
+    <div style="margin:0 14px 2px">
+      <div class="gps-bar" id="gps-bar"><div class="gps-dot" id="gps-dot"></div><span id="gps-text">GPS locate ho raha hai…</span></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card s-blue"><div class="stat-label">Aaj ke visits</div><div class="stat-val blue" id="stat-today-visits">0</div></div>
+      <div class="stat-card"><div class="stat-label">Aaj ke km</div><div class="stat-val" id="stat-today-km">0</div></div>
+      <div class="stat-card s-amber"><div class="stat-label">Pending claim</div><div class="stat-val amber" id="stat-pending-amt">₹0</div></div>
+      <div class="stat-card s-green"><div class="stat-label">Approved total</div><div class="stat-val green" id="stat-approved-amt">₹0</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Aaj ke visits <span id="today-visit-count" style="font-size:11px;background:var(--gray-2);color:var(--gray-7);padding:2px 9px;border-radius:20px;font-weight:700">0</span></div>
+      <div id="today-visits-list"><div class="empty-state" style="padding:32px 24px"><div class="empty-icon">🗺️</div><div class="empty-title">Koi visit nahi</div><div class="empty-sub">+ se nayi visit log karo</div></div></div>
+    </div>
+  </div>
+  <button class="fab" onclick="openScreen('scr-new-visit')">＋</button>
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="enav-home" onclick="empTab('home')"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-btn" id="enav-visits" onclick="empTab('visits')"><span class="nav-icon">📍</span>Visits</button>
+    <button class="nav-btn" id="enav-fuel" onclick="empTab('fuel')"><span class="nav-icon">⛽</span>Fuel</button>
+    <button class="nav-btn" id="enav-attend" onclick="empTab('attend')"><span class="nav-icon">📅</span>Attend</button>
+  </div>
+</div>
+
+<!-- ══ EMP VISITS ══ -->
+<div class="screen" id="scr-emp-visits">
+  <div class="topbar"><button class="topbar-back" onclick="empTab('home')">‹</button><div class="topbar-title">Mere Visits</div></div>
+  <div class="scroll-body" id="emp-visits-list-body"></div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="empTab('home')"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-btn active"><span class="nav-icon">📍</span>Visits</button>
+    <button class="nav-btn" onclick="empTab('fuel')"><span class="nav-icon">⛽</span>Fuel</button>
+    <button class="nav-btn" onclick="empTab('attend')"><span class="nav-icon">📅</span>Attend</button>
+  </div>
+</div>
+
+<!-- ══ EMP FUEL ══ -->
+<div class="screen" id="scr-emp-fuel">
+  <div class="topbar">
+    <button class="topbar-back" onclick="empTab('home')">‹</button>
+    <div class="topbar-title">Fuel Claims</div>
+    <button onclick="openScreen('scr-new-fuel')" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:22px;cursor:pointer;border-radius:var(--radius-sm);padding:2px 10px;margin-left:auto;font-weight:700">＋</button>
+  </div>
+  <div class="scroll-body" id="emp-fuel-list-body"></div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="empTab('home')"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-btn" onclick="empTab('visits')"><span class="nav-icon">📍</span>Visits</button>
+    <button class="nav-btn active"><span class="nav-icon">⛽</span>Fuel</button>
+    <button class="nav-btn" onclick="empTab('attend')"><span class="nav-icon">📅</span>Attend</button>
+  </div>
+</div>
+
+<!-- ══ EMP ATTENDANCE ══ -->
+<div class="screen" id="scr-emp-attend">
+  <div class="topbar"><button class="topbar-back" onclick="empTab('home')">‹</button><div class="topbar-title">Meri Attendance</div></div>
+  <div class="scroll-body" id="emp-attend-body"></div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="empTab('home')"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-btn" onclick="empTab('visits')"><span class="nav-icon">📍</span>Visits</button>
+    <button class="nav-btn" onclick="empTab('fuel')"><span class="nav-icon">⛽</span>Fuel</button>
+    <button class="nav-btn active"><span class="nav-icon">📅</span>Attend</button>
+  </div>
+</div>
+
+<!-- ══ NEW VISIT ══ -->
+<div class="screen" id="scr-new-visit">
+  <div class="topbar"><button class="topbar-back" onclick="closeSubScreen()">‹</button><div class="topbar-title">Visit Log Karo</div></div>
+  <div class="scroll-body-no-nav">
+    <div class="form-section">
+      <div class="gps-bar" id="visit-gps-bar"><div class="gps-dot" id="visit-gps-dot"></div><span id="visit-gps-text">GPS locate ho raha hai…</span></div>
+      <div class="form-group"><label class="form-label">Client / Jagah ka naam *</label><input class="form-input" id="v-client" placeholder="e.g. Sharma Traders, Bikaner"/></div>
+      <div class="form-group"><label class="form-label">Visit ka uddeshya *</label><input class="form-input" id="v-purpose" placeholder="e.g. Product demo, Payment collection"/></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Distance (km) *</label><input class="form-input" id="v-km" type="number" min="0" placeholder="0"/></div>
+        <div class="form-group"><label class="form-label">Duration (min)</label><input class="form-input" id="v-dur" type="number" min="0" placeholder="30"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Contact person</label><input class="form-input" id="v-contact" placeholder="e.g. Ramesh Bhai, 98765 43210"/></div>
+      <div class="form-group"><label class="form-label">Result / Notes</label><textarea class="form-input" id="v-notes" rows="3" placeholder="e.g. Order ₹12,000 place hua, kal follow-up"></textarea></div>
+      <div class="form-group">
+        <label class="form-label">Visit Status</label>
+        <div class="chip-row" id="v-status-chips">
+          <div class="chip selected" data-val="Completed" onclick="selectChip('v-status-chips',this)">✅ Completed</div>
+          <div class="chip" data-val="Pending" onclick="selectChip('v-status-chips',this)">⏳ Pending</div>
+          <div class="chip" data-val="Cancelled" onclick="selectChip('v-status-chips',this)">❌ Cancelled</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveVisit()" style="margin-top:10px">📍 Visit Save Karo</button>
+      <button class="btn btn-outline" onclick="closeSubScreen()" style="margin-top:10px">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NEW FUEL ══ -->
+<div class="screen" id="scr-new-fuel">
+  <div class="topbar"><button class="topbar-back" onclick="closeSubScreen()">‹</button><div class="topbar-title">Fuel Expense Claim</div></div>
+  <div class="scroll-body-no-nav">
+    <div class="form-section">
+      <div class="form-group">
+        <label class="form-label">Fuel Type *</label>
+        <div class="chip-row" id="fuel-type-chips">
+          <div class="chip selected" data-val="Petrol" onclick="selectChip('fuel-type-chips',this);setFuelRate()">⛽ Petrol</div>
+          <div class="chip" data-val="Diesel" onclick="selectChip('fuel-type-chips',this);setFuelRate()">🛢️ Diesel</div>
+          <div class="chip" data-val="CNG" onclick="selectChip('fuel-type-chips',this);setFuelRate()">💨 CNG</div>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Pump / Station *</label><input class="form-input" id="f-pump" placeholder="e.g. HP Petrol Pump, Churu"/></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Total Amount (₹) *</label><input class="form-input" id="f-amt" type="number" min="0" placeholder="500" oninput="calcLitres()"/></div>
+        <div class="form-group"><label class="form-label">Rate (₹/Litre)</label><input class="form-input" id="f-rate" type="number" min="0" placeholder="106" oninput="calcLitres()"/></div>
+      </div>
+      <div class="card" style="margin:0 0 14px;border-color:var(--blue-light);background:var(--blue-light)">
+        <div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;color:var(--blue-dark);font-weight:600">🔢 Litres filled (auto)</span>
+          <span style="font-size:16px;font-weight:800;color:var(--blue-dark)" id="f-litres-out">— L</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Distance (km)</label><input class="form-input" id="f-km" type="number" min="0" placeholder="40"/></div>
+        <div class="form-group"><label class="form-label">Date *</label><input class="form-input" id="f-date" type="date"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Trip description *</label><input class="form-input" id="f-trip" placeholder="e.g. Churu se Ratangarh client visit"/></div>
+      <div class="form-group"><label class="form-label">Remarks (optional)</label><textarea class="form-input" id="f-remarks" rows="2" placeholder="Kuch aur batana ho toh…"></textarea></div>
+      <button class="btn btn-success" onclick="saveFuel()" style="margin-top:10px">⛽ Claim Submit Karo</button>
+      <button class="btn btn-outline" onclick="closeSubScreen()" style="margin-top:10px">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MANAGER HOME ══ -->
+<div class="screen" id="scr-mgr">
+  <div class="topbar">
+    <span style="font-size:24px">🛡️</span>
+    <div><div class="topbar-title">Manager Dashboard</div><div class="topbar-sub" id="mgr-date-sub"></div></div>
+    <button onclick="logout()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.9);font-size:12px;cursor:pointer;padding:5px 11px;border-radius:var(--radius-sm);font-weight:600;margin-left:auto">Logout</button>
+  </div>
+  <div class="scroll-body" id="mgr-home-body">
+    <div class="stat-grid">
+      <div class="stat-card s-green"><div class="stat-label">Aaj check-in</div><div class="stat-val green" id="mgr-checkin-count">0</div></div>
+      <div class="stat-card s-amber"><div class="stat-label">Pending approvals</div><div class="stat-val amber" id="mgr-pending-count">0</div></div>
+      <div class="stat-card s-blue"><div class="stat-label">Total visits aaj</div><div class="stat-val blue" id="mgr-visits-count">0</div></div>
+      <div class="stat-card s-purple"><div class="stat-label">Approved total</div><div class="stat-val purple" id="mgr-approved-total">₹0</div></div>
+    </div>
+    <div class="card"><div class="card-header">Team Attendance — Aaj</div><div id="mgr-attendance-list"></div></div>
+    <div class="card"><div class="card-header">Recent Visits</div><div id="mgr-recent-visits"></div></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="mnav-home" onclick="mgrTab('home')"><span class="nav-icon">🏠</span>Overview</button>
+    <button class="nav-btn" id="mnav-track" onclick="mgrTab('track')"><span class="nav-icon">🗺️</span>Live Track</button>
+    <button class="nav-btn" id="mnav-approve" onclick="mgrTab('approve')"><span class="nav-icon">✅</span>Approve<span class="nav-badge" id="mgr-badge" style="display:none">0</span></button>
+    <button class="nav-btn" id="mnav-expenses" onclick="mgrTab('expenses')"><span class="nav-icon">💰</span>Expenses</button>
+    <button class="nav-btn" id="mnav-team" onclick="mgrTab('team')"><span class="nav-icon">👥</span>Team</button>
+  </div>
+</div>
+
+<!-- ══ LIVE TRACK ══ -->
+<div class="screen" id="scr-mgr-track">
+  <div class="topbar">
+    <button class="topbar-back" onclick="mgrTab('home')">‹</button>
+    <div class="topbar-title">Live GPS Tracker</div>
+    <div onclick="renderMgrTrack()" style="margin-left:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:13px;cursor:pointer;padding:5px 11px;border-radius:var(--radius-sm);font-weight:600">🔄 Refresh</div>
+  </div>
+  <div class="scroll-body" id="mgr-track-body"></div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="mgrTab('home')"><span class="nav-icon">🏠</span>Overview</button>
+    <button class="nav-btn active"><span class="nav-icon">🗺️</span>Live Track</button>
+    <button class="nav-btn" onclick="mgrTab('approve')"><span class="nav-icon">✅</span>Approve</button>
+    <button class="nav-btn" onclick="mgrTab('expenses')"><span class="nav-icon">💰</span>Expenses</button>
+    <button class="nav-btn" onclick="mgrTab('team')"><span class="nav-icon">👥</span>Team</button>
+  </div>
+</div>
+
+<!-- ══ APPROVE ══ -->
+<div class="screen" id="scr-mgr-approve">
+  <div class="topbar"><button class="topbar-back" onclick="mgrTab('home')">‹</button><div class="topbar-title">Fuel Claims — Approve</div></div>
+  <div class="scroll-body" id="mgr-approve-body"></div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="mgrTab('home')"><span class="nav-icon">🏠</span>Overview</button>
+    <button class="nav-btn" onclick="mgrTab('track')"><span class="nav-icon">🗺️</span>Live Track</button>
+    <button class="nav-btn active"><span class="nav-icon">✅</span>Approve</button>
+    <button class="nav-btn" onclick="mgrTab('expenses')"><span class="nav-icon">💰</span>Expenses</button>
+    <button class="nav-btn" onclick="mgrTab('team')"><span class="nav-icon">👥</span>Team</button>
+  </div>
+</div>
+
+<!-- ══ EXPENSES MGR ══ -->
+<div class="screen" id="scr-mgr-expenses">
+  <div class="topbar"><button class="topbar-back" onclick="mgrTab('home')">‹</button><div class="topbar-title">All Expenses</div></div>
+  <div class="scroll-body" id="mgr-expenses-body"></div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="mgrTab('home')"><span class="nav-icon">🏠</span>Overview</button>
+    <button class="nav-btn" onclick="mgrTab('track')"><span class="nav-icon">🗺️</span>Live Track</button>
+    <button class="nav-btn" onclick="mgrTab('approve')"><span class="nav-icon">✅</span>Approve</button>
+    <button class="nav-btn active"><span class="nav-icon">💰</span>Expenses</button>
+    <button class="nav-btn" onclick="mgrTab('team')"><span class="nav-icon">👥</span>Team</button>
+  </div>
+</div>
+
+<!-- ══ TEAM ══ -->
+<div class="screen" id="scr-mgr-team">
+  <div class="topbar">
+    <button class="topbar-back" onclick="mgrTab('home')">‹</button>
+    <div class="topbar-title">Team Members</div>
+    <button onclick="addEmployee()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:22px;cursor:pointer;border-radius:var(--radius-sm);padding:2px 10px;margin-left:auto;font-weight:700">＋</button>
+  </div>
+  <div class="scroll-body" id="mgr-team-body"></div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="mgrTab('home')"><span class="nav-icon">🏠</span>Overview</button>
+    <button class="nav-btn" onclick="mgrTab('track')"><span class="nav-icon">🗺️</span>Live Track</button>
+    <button class="nav-btn" onclick="mgrTab('approve')"><span class="nav-icon">✅</span>Approve</button>
+    <button class="nav-btn" onclick="mgrTab('expenses')"><span class="nav-icon">💰</span>Expenses</button>
+    <button class="nav-btn active"><span class="nav-icon">👥</span>Team</button>
+  </div>
+</div>
+
+<!-- Add Employee Modal -->
+<div class="modal-overlay" id="add-emp-modal" onclick="closeModal()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">👤 Nayi Employee Add Karo</div>
+    <div style="padding:4px 16px 0">
+      <div class="form-group"><label class="form-label">Naam *</label><input class="form-input" id="ne-name" placeholder="e.g. Ramesh Sharma"/></div>
+      <div class="form-group"><label class="form-label">Role / Designation</label><input class="form-input" id="ne-role" placeholder="e.g. Sales Executive"/></div>
+      <div class="form-group"><label class="form-label">Zone / Area</label><input class="form-input" id="ne-zone" placeholder="e.g. Rajasthan North"/></div>
+      <div style="background:var(--amber-light);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:14px;font-size:12px;color:#92400e;font-weight:600">
+        🔐 Employee pehli baar login karke apna 4-digit PIN set karega. Nayi device pe manager OTP se verify hoga.
+      </div>
+      <button class="btn btn-primary" onclick="saveEmployee()" style="margin-top:4px">✅ Save Karo</button>
+      <button class="btn btn-outline" onclick="closeModal()" style="margin-top:10px">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════
+// DATA LAYER
+// ════════════════════════════════
+const DB={
+  get:(k)=>{try{return JSON.parse(localStorage.getItem('ft4_'+k))||[]}catch(e){return[]}},
+  getObj:(k,d={})=>{try{return JSON.parse(localStorage.getItem('ft4_'+k))||d}catch(e){return d}},
+  set:(k,v)=>localStorage.setItem('ft4_'+k,JSON.stringify(v)),
+  push:(k,v)=>{const a=DB.get(k);a.push(v);DB.set(k,a);return v}
+};
+function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+// ════════════════════════════════
+// DEVICE FINGERPRINT (per-browser)
+// ════════════════════════════════
+function getDeviceId(){
+  let did=localStorage.getItem('ft4_device_id');
+  if(!did){did='dev_'+genId();localStorage.setItem('ft4_device_id',did)}
+  return did;
+}
+const DEVICE_ID=getDeviceId();
+
+function getRegisteredDevice(empId){return DB.getObj('emp_devices')[empId]||null}
+function registerDevice(empId){const d=DB.getObj('emp_devices');d[empId]=DEVICE_ID;DB.set('emp_devices',d)}
+function isDeviceRegistered(empId){return getRegisteredDevice(empId)===DEVICE_ID}
+
+// OTP system
+let pendingOTP=null,pendingOTPEmpId=null,pendingOTPExpiry=0;
+function generateOTP(){return Math.floor(100000+Math.random()*900000).toString()}
+function createOTPForEmployee(empId){
+  const otp=generateOTP();
+  pendingOTP=otp;pendingOTPEmpId=empId;pendingOTPExpiry=Date.now()+5*60*1000;
+  const p=DB.getObj('pending_otps');p[empId]={otp,ts:Date.now()};DB.set('pending_otps',p);
+  return otp;
+}
+function verifyOTP(){
+  const entered=(document.getElementById('otp-input').value||'').trim();
+  if(Date.now()>pendingOTPExpiry){showToast('⏱️ OTP expire ho gaya');return}
+  if(entered===pendingOTP&&pendingOTPEmpId===pinTarget){
+    registerDevice(pinTarget);
+    const p=DB.getObj('pending_otps');delete p[pinTarget];DB.set('pending_otps',p);
+    document.getElementById('device-otp-section').style.display='none';
+    showToast('✅ Device verify ho gaya!');
+    completeEmpLogin(pinTarget);
+  } else {showToast('❌ Galat OTP')}
+}
+
+// ════════════════════════════════
+// INIT DEFAULT DATA
+// ════════════════════════════════
+function initDefaults(){
+  if(!DB.get('employees').length){
+    DB.set('employees',[
+      {id:'emp1',name:'Rahul Sharma',role:'Sales Executive',zone:'Rajasthan North',avatar:'RS',color:'#1a56db'},
+      {id:'emp2',name:'Priya Meena',role:'Field Agent',zone:'Bikaner Zone',avatar:'PM',color:'#059669'},
+      {id:'emp3',name:'Vikas Singh',role:'Sales Executive',zone:'Hanumangarh',avatar:'VS',color:'#d97706'},
+      {id:'emp4',name:'Anita Joshi',role:'Senior Agent',zone:'Churu Zone',avatar:'AJ',color:'#7c3aed'},
+    ]);
+  }
+  if(!DB.getObj('pins')['manager']){
+    const p=DB.getObj('pins');p['manager']='1234';DB.set('pins',p);
+  }
+}
+initDefaults();
+
+// ════════════════════════════════
+// APP STATE
+// ════════════════════════════════
+let currentUser=null,currentRole=null;
+let gpsCoords=null,gpsAddress='';
+let pinTarget=null,pinBuffer='';
+let setPinStep=1,setPinFirst='';
+
+// ════════════════════════════════
+// GPS
+// ════════════════════════════════
+function startGPS(barId,dotId,textId,onSuccess){
+  if(!navigator.geolocation){setGPSUI(barId,dotId,textId,'error','GPS available nahi');return}
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      gpsCoords={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy)};
+      gpsAddress=gpsCoords.lat.toFixed(4)+'° N, '+gpsCoords.lng.toFixed(4)+'° E';
+      setGPSUI(barId,dotId,textId,'fixed','📍 '+gpsAddress+' (±'+gpsCoords.acc+'m)');
+      if(currentUser&&currentRole==='employee'){
+        const locs=DB.getObj('lastloc');
+        locs[currentUser]={lat:gpsCoords.lat,lng:gpsCoords.lng,acc:gpsCoords.acc,addr:gpsAddress,ts:Date.now()};
+        DB.set('lastloc',locs);
+      }
+      if(onSuccess)onSuccess(gpsCoords);
+    },
+    err=>{
+      let msg='GPS nahi mila';
+      if(err.code===1)msg='GPS permission denied — please allow karo';
+      else if(err.code===2)msg='GPS signal nahi mila';
+      setGPSUI(barId,dotId,textId,'error',msg);
+    },
+    {enableHighAccuracy:true,timeout:12000}
+  );
+}
+function setGPSUI(barId,dotId,textId,state,msg){
+  const bar=document.getElementById(barId),dot=document.getElementById(dotId),txt=document.getElementById(textId);
+  if(!bar)return;
+  bar.className=state==='error'?'gps-bar error':'gps-bar';
+  dot.className='gps-dot'+(state==='fixed'?' fixed':state==='error'?' error':'');
+  txt.textContent=msg;
+}
+let gpsInterval=null;
+function startContinuousGPS(){
+  clearInterval(gpsInterval);
+  gpsInterval=setInterval(()=>{
+    if(!currentUser||currentRole!=='employee'||!navigator.geolocation)return;
+    navigator.geolocation.getCurrentPosition(pos=>{
+      gpsCoords={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy)};
+      gpsAddress=gpsCoords.lat.toFixed(4)+'° N, '+gpsCoords.lng.toFixed(4)+'° E';
+      const locs=DB.getObj('lastloc');
+      locs[currentUser]={lat:gpsCoords.lat,lng:gpsCoords.lng,acc:gpsCoords.acc,addr:gpsAddress,ts:Date.now()};
+      DB.set('lastloc',locs);
+      setGPSUI('gps-bar','gps-dot','gps-text','fixed','📍 '+gpsAddress+' (±'+gpsCoords.acc+'m)');
+    },()=>{},{enableHighAccuracy:true,timeout:8000});
+  },30000);
+}
+
+// ════════════════════════════════
+// SCREEN MANAGEMENT
+// ════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function openScreen(id){
+  showScreen(id);
+  if(id==='scr-new-visit'){
+    clearF(['v-client','v-purpose','v-km','v-dur','v-contact','v-notes']);
+    resetChips('v-status-chips','Completed');
+    startGPS('visit-gps-bar','visit-gps-dot','visit-gps-text');
+  }
+  if(id==='scr-new-fuel'){
+    clearF(['f-pump','f-amt','f-rate','f-km','f-trip','f-remarks']);
+    const lo=document.getElementById('f-litres-out');if(lo)lo.textContent='— L';
+    document.getElementById('f-date').value=todayDate();
+    resetChips('fuel-type-chips','Petrol');
+    setFuelRate();
+  }
+}
+function closeSubScreen(){
+  if(currentRole==='employee')empTab('home');
+  else mgrTab('home');
+}
+
+// ════════════════════════════════
+// PIN SYSTEM
+// ════════════════════════════════
+function startManagerLogin(){
+  pinTarget='manager';pinBuffer='';
+  document.getElementById('pin-topbar-title').textContent='Manager Login';
+  document.getElementById('pin-avatar').style.cssText='background:#1a56db20;color:#1a56db;font-size:28px';
+  document.getElementById('pin-avatar').textContent='🛡️';
+  document.getElementById('pin-name-label').textContent='Manager / Admin';
+  document.getElementById('pin-role-label').textContent='4-digit PIN daalo';
+  document.getElementById('device-status-msg').innerHTML='<span style="background:var(--blue-light);color:var(--blue-dark);padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700">Manager kisi bhi device se login kar sakta hai</span>';
+  document.getElementById('pin-error').textContent='';
+  document.getElementById('device-otp-section').style.display='none';
+  document.getElementById('pin-hint').textContent='Default PIN: 1234';
+  updatePinDots('pd',0);
+  showScreen('scr-pin');
+}
+
+function startEmpLogin(emp){
+  const pins=DB.getObj('pins');
+  pinTarget=emp.id;pinBuffer='';
+  document.getElementById('pin-topbar-title').textContent=emp.name+' — Login';
+  document.getElementById('pin-avatar').style.cssText=`background:${emp.color}20;color:${emp.color};font-size:20px;font-weight:800`;
+  document.getElementById('pin-avatar').textContent=emp.avatar;
+  document.getElementById('pin-name-label').textContent=emp.name;
+  document.getElementById('pin-role-label').textContent=emp.role+' · '+emp.zone;
+  document.getElementById('pin-error').textContent='';
+  document.getElementById('pin-hint').textContent='';
+  document.getElementById('device-otp-section').style.display='none';
+  const deviceReg=isDeviceRegistered(emp.id);
+  document.getElementById('device-status-msg').innerHTML=deviceReg
+    ?'<span class="lock-chip">🔒 Registered Device</span>'
+    :'<span style="background:var(--amber-light);color:#92400e;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700">⚠️ Nayi / Alag Device</span>';
+  if(!pins[emp.id]){setupSetPin(emp,1,'');return}
+  updatePinDots('pd',0);
+  showScreen('scr-pin');
+}
+
+function setupSetPin(emp,step,first){
+  setPinStep=step;setPinFirst=first;
+  document.getElementById('setpin-title').textContent=step===1?'New PIN Set Karo':'PIN Confirm Karo';
+  document.getElementById('setpin-avatar').style.cssText=`background:${emp.color}20;color:${emp.color};font-size:20px;font-weight:800`;
+  document.getElementById('setpin-avatar').textContent=emp.avatar;
+  document.getElementById('setpin-name-label').textContent=emp.name;
+  document.getElementById('setpin-step-label').textContent=step===1?'🔐 Apna naya 4-digit PIN choose karo':'🔁 PIN dobara daalo confirm karne ke liye';
+  document.getElementById('setpin-error').textContent='';
+  pinTarget=emp.id;pinBuffer='';
+  updatePinDotsEl('sp',0);
+  showScreen('scr-set-pin');
+}
+
+function pinPress(d){
+  if(pinBuffer.length>=4)return;
+  pinBuffer+=d;
+  updatePinDots('pd',pinBuffer.length);
+  if(pinBuffer.length===4)setTimeout(verifyPin,120);
+}
+function pinDelete(){
+  if(!pinBuffer.length)return;
+  pinBuffer=pinBuffer.slice(0,-1);
+  updatePinDots('pd',pinBuffer.length);
+}
+function verifyPin(){
+  const pins=DB.getObj('pins');
+  if(pinBuffer!==pins[pinTarget]){
+    showPinError('pd','pin-error','❌ Galat PIN, dobara try karo');
+    setTimeout(()=>{pinBuffer='';updatePinDots('pd',0);document.getElementById('pin-error').textContent=''},1000);
+    return;
+  }
+  if(pinTarget==='manager'){
+    document.getElementById('mgr-date-sub').textContent=todayFmt();
+    currentUser='manager';currentRole='manager';
+    showScreen('scr-mgr');mgrTab('home');
+    return;
+  }
+  // Employee — device check
+  if(isDeviceRegistered(pinTarget)){
+    completeEmpLogin(pinTarget);
+  } else {
+    // Nayi device — OTP required
+    const otp=createOTPForEmployee(pinTarget);
+    document.getElementById('device-otp-section').style.display='block';
+    document.getElementById('otp-input').value='';
+    pinBuffer='';updatePinDots('pd',0);
+    showToast('Manager se 6-digit OTP lein');
+  }
+}
+function completeEmpLogin(empId){
+  const emp=DB.get('employees').find(e=>e.id===empId);
+  currentUser=empId;currentRole='employee';
+  document.getElementById('emp-topbar-name').textContent=emp.name;
+  document.getElementById('emp-topbar-sub').textContent=todayFmt();
+  showScreen('scr-emp');empTab('home');
+  startGPS('gps-bar','gps-dot','gps-text');
+  startContinuousGPS();
+}
+function setPinPress(d){
+  if(pinBuffer.length>=4)return;
+  pinBuffer+=d;
+  updatePinDotsEl('sp',pinBuffer.length);
+  if(pinBuffer.length===4)setTimeout(handleSetPin,120);
+}
+function setPinDelete(){
+  if(!pinBuffer.length)return;
+  pinBuffer=pinBuffer.slice(0,-1);
+  updatePinDotsEl('sp',pinBuffer.length);
+}
+function handleSetPin(){
+  const emp=DB.get('employees').find(e=>e.id===pinTarget);
+  if(setPinStep===1){
+    setupSetPin(emp,2,pinBuffer);
+  } else {
+    if(pinBuffer===setPinFirst){
+      const pins=DB.getObj('pins');pins[pinTarget]=pinBuffer;DB.set('pins',pins);
+      if(!isDeviceRegistered(pinTarget))registerDevice(pinTarget);
+      showToast('✅ PIN set ho gaya!');
+      completeEmpLogin(pinTarget);
+    } else {
+      showPinError('sp','setpin-error','❌ PIN match nahi hua, pehle se shuru karo');
+      setTimeout(()=>setupSetPin(emp,1,''),1200);
+    }
+  }
+}
+function updatePinDots(prefix,count){for(let i=0;i<4;i++){const d=document.getElementById(prefix+i);if(d){d.classList.toggle('filled',i<count);d.classList.remove('error')}}}
+function updatePinDotsEl(prefix,count){for(let i=0;i<4;i++){const d=document.getElementById(prefix+i);if(d){d.classList.toggle('filled',i<count);d.classList.remove('error')}}}
+function showPinError(prefix,errId,msg){
+  document.getElementById(errId).textContent=msg;
+  for(let i=0;i<4;i++){const d=document.getElementById(prefix+i);if(d){d.classList.remove('filled');d.classList.add('error')}}
+}
+
+// ════════════════════════════════
+// LOGIN / LOGOUT
+// ════════════════════════════════
+function renderLoginList(){
+  const emps=DB.get('employees');
+  const el=document.getElementById('emp-login-list');
+  if(!emps.length){el.innerHTML='<div style="text-align:center;color:var(--gray-5);font-size:13px;padding:12px">Manager se employee add karwao</div>';return}
+  el.innerHTML=emps.map(e=>{
+    const isThisDevice=isDeviceRegistered(e.id);
+    const hasPIN=!!DB.getObj('pins')[e.id];
+    return`<div class="emp-login-row" onclick='startEmpLogin(${JSON.stringify(e)})'>
+      <div class="avatar" style="background:${e.color}20;color:${e.color}">${e.avatar}</div>
+      <div style="flex:1">
+        <div class="emp-login-name">${escH(e.name)}</div>
+        <div class="emp-login-role">${escH(e.role)} · ${escH(e.zone)}</div>
+        <div style="margin-top:4px">${isThisDevice?'<span class="lock-chip">🔒 This Device</span>':hasPIN?'<span class="no-chip">🔐 Nayi Device - OTP Chahiye</span>':'<span style="background:var(--blue-light);color:var(--blue-dark);padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700">✨ Pehli Baar — PIN Set Karo</span>'}</div>
+      </div>
+      <span style="font-size:18px;color:var(--gray-4)">›</span>
+    </div>`;
+  }).join('');
+}
+function logout(){
+  clearInterval(gpsInterval);
+  currentUser=null;currentRole=null;gpsCoords=null;gpsAddress='';
+  renderLoginList();showScreen('scr-login');
+}
+
+// ════════════════════════════════
+// EMPLOYEE TABS
+// ════════════════════════════════
+function empTab(tab){
+  ['home','visits','fuel','attend'].forEach(t=>document.getElementById('enav-'+t)?.classList.remove('active'));
+  document.getElementById('enav-'+tab)?.classList.add('active');
+  if(tab==='home'){showScreen('scr-emp');renderEmpHome()}
+  else if(tab==='visits'){showScreen('scr-emp-visits');renderEmpVisits()}
+  else if(tab==='fuel'){showScreen('scr-emp-fuel');renderEmpFuel()}
+  else if(tab==='attend'){showScreen('scr-emp-attend');renderEmpAttend()}
+}
+function renderEmpHome(){
+  const today=todayDate();
+  const visits=DB.get('visits').filter(v=>v.empId===currentUser&&v.date===today);
+  const fuels=DB.get('fuels').filter(f=>f.empId===currentUser);
+  document.getElementById('stat-today-visits').textContent=visits.length;
+  document.getElementById('stat-today-km').textContent=visits.reduce((s,v)=>s+(v.km||0),0);
+  document.getElementById('stat-pending-amt').textContent='₹'+fuels.filter(f=>f.status==='Pending').reduce((s,f)=>s+f.amount,0).toLocaleString('en-IN');
+  document.getElementById('stat-approved-amt').textContent='₹'+fuels.filter(f=>f.status==='Approved').reduce((s,f)=>s+f.amount,0).toLocaleString('en-IN');
+  const att=DB.get('attendance').find(a=>a.empId===currentUser&&a.date===today);
+  renderCheckinCard(att);
+  document.getElementById('today-visit-count').textContent=visits.length;
+  document.getElementById('today-visits-list').innerHTML=visits.length===0
+    ?'<div class="empty-state" style="padding:32px 24px"><div class="empty-icon">🗺️</div><div class="empty-title">Koi visit nahi</div><div class="empty-sub">+ se nayi visit log karo</div></div>'
+    :visits.map(v=>`<div class="list-row"><div style="font-size:20px">📍</div><div style="flex:1"><div style="font-size:14px;font-weight:600">${escH(v.client)}</div><div style="font-size:12px;color:var(--gray-5);margin-top:1px">${v.km}km · ${escH(v.purpose)}</div></div><span class="${bCls(v.status)}">${v.status}</span></div>`).join('');
+}
+function renderCheckinCard(att){
+  const wrap=document.getElementById('checkin-wrap');
+  if(!att)wrap.innerHTML=`<div class="checkin-card checkin-out" onclick="toggleCheckin()"><div class="checkin-inner"><div class="checkin-icon">🔴</div><div><div class="checkin-label">Check-in karo</div><div class="checkin-sub">Aaj abhi tak check-in nahi hua</div></div><div class="checkin-arrow">›</div></div></div>`;
+  else if(!att.checkOut)wrap.innerHTML=`<div class="checkin-card checkin-in" onclick="toggleCheckin()"><div class="checkin-inner"><div class="checkin-icon">🟢</div><div><div class="checkin-label">Checked In ✓</div><div class="checkin-sub">${escH(att.checkIn)} se · Checkout ke liye tap karo</div></div><div class="checkin-arrow" style="font-size:14px;opacity:.8">Checkout ›</div></div></div>`;
+  else wrap.innerHTML=`<div class="checkin-card checkin-done" style="cursor:default"><div class="checkin-inner"><div class="checkin-icon">✔️</div><div><div class="checkin-label">Aaj ka attendance complete</div><div class="checkin-sub">${escH(att.checkIn)} → ${escH(att.checkOut)}</div></div></div></div>`;
+}
+function renderEmpVisits(){
+  const visits=DB.get('visits').filter(v=>v.empId===currentUser).sort((a,b)=>b.ts-a.ts);
+  const el=document.getElementById('emp-visits-list-body');
+  if(!visits.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📍</div><div class="empty-title">Koi visit nahi</div></div>';return}
+  let html='',last='';
+  visits.forEach(v=>{
+    if(v.date!==last){last=v.date;html+=`<div class="page-strip"><div class="page-strip-title">${fmtDate(v.date)}</div></div>`}
+    html+=`<div class="card" style="margin:8px 14px"><div style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div style="font-size:15px;font-weight:700;flex:1;margin-right:8px">${escH(v.client)}</div><span class="${bCls(v.status)}">${v.status}</span></div><div style="font-size:12px;color:var(--gray-5)">📍 ${escH(v.location||'Unknown')}</div><div style="font-size:13px;color:var(--gray-7);margin-top:5px">🎯 ${escH(v.purpose)}</div><div style="display:flex;gap:16px;margin-top:6px;font-size:12px;color:var(--gray-5)"><span>🛣️ ${v.km}km</span><span>⏱️ ${v.duration||0}min</span></div>${v.contact?`<div style="font-size:12px;color:var(--gray-6);margin-top:5px">📞 ${escH(v.contact)}</div>`:''}${v.notes?`<div style="font-size:13px;color:var(--gray-8);margin-top:8px;padding-top:8px;border-top:1px solid var(--gray-2)">${escH(v.notes)}</div>`:''}</div></div>`;
+  });
+  el.innerHTML=html;
+}
+function renderEmpFuel(){
+  const fuels=DB.get('fuels').filter(f=>f.empId===currentUser).sort((a,b)=>b.ts-a.ts);
+  const el=document.getElementById('emp-fuel-list-body');
+  if(!fuels.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">⛽</div><div class="empty-title">Koi claim nahi</div></div>';return}
+  el.innerHTML=fuels.map(f=>`<div class="card" style="margin:8px 14px"><div style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:15px;font-weight:700">${escH(f.type)} — ${escH(f.pump)}</div><div style="font-size:12px;color:var(--gray-5);margin-top:2px">${fmtDate(f.date)}</div></div><div style="text-align:right"><div style="font-size:21px;font-weight:900">₹${f.amount.toLocaleString('en-IN')}</div><span class="${bCls(f.status)}">${f.status}</span></div></div><div class="fuel-meta">${f.litres?`<span>⛽ ${f.litres}L @ ₹${f.rate}/L</span>`:''}${f.km?`<span>🛣️ ${f.km}km</span>`:''}<span>📝 ${escH(f.trip)}</span></div>${f.remarks?`<div style="font-size:12px;color:var(--gray-6);margin-top:6px;padding-top:6px;border-top:1px solid var(--gray-2)">${escH(f.remarks)}</div>`:''}${f.approvedBy?`<div style="font-size:11px;color:var(--green);margin-top:6px;font-weight:600">✅ Approved · ${fmtDate(f.approvedDate)}</div>`:''}${f.rejectedReason?`<div style="font-size:11px;color:var(--red);margin-top:6px;font-weight:600">❌ Rejected: ${escH(f.rejectedReason)}</div>`:''}</div></div>`).join('');
+}
+function renderEmpAttend(){
+  const records=DB.get('attendance').filter(a=>a.empId===currentUser).sort((a,b)=>b.date.localeCompare(a.date));
+  const el=document.getElementById('emp-attend-body');
+  if(!records.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Koi record nahi</div></div>';return}
+  el.innerHTML=`<div class="stat-grid"><div class="stat-card s-blue"><div class="stat-label">Total days</div><div class="stat-val blue">${records.length}</div></div><div class="stat-card s-green"><div class="stat-label">Checkout done</div><div class="stat-val green">${records.filter(a=>a.checkOut).length}</div></div></div><div class="card"><div class="card-header">Attendance Log</div>${records.map(a=>`<div class="list-row"><div style="flex:1"><div style="font-size:14px;font-weight:600">${fmtDate(a.date)}</div><div style="font-size:12px;color:var(--gray-5);margin-top:2px">In: ${a.checkIn}${a.checkOut?' · Out: '+a.checkOut:' · Abhi checked in'}</div>${a.location?`<div style="font-size:11px;color:var(--gray-4);margin-top:2px">📍 ${escH(a.location)}</div>`:''}</div><span class="${a.checkOut?'badge badge-green':'badge badge-blue'}">${a.checkOut?'Done':'In'}</span></div>`).join('')}</div>`;
+}
+
+// ════════════════════════════════
+// CHECK IN / OUT
+// ════════════════════════════════
+function toggleCheckin(){
+  const today=todayDate();
+  const attendance=DB.get('attendance');
+  const existing=attendance.find(a=>a.empId===currentUser&&a.date===today);
+  const timeNow=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
+  const loc=gpsCoords?gpsAddress:'Location unknown';
+  if(!existing){
+    DB.push('attendance',{id:genId(),empId:currentUser,date:today,checkIn:timeNow,checkOut:null,location:loc,ts:Date.now()});
+    if(gpsCoords){const locs=DB.getObj('lastloc');locs[currentUser]={lat:gpsCoords.lat,lng:gpsCoords.lng,acc:gpsCoords.acc,addr:loc,ts:Date.now()};DB.set('lastloc',locs)}
+    showToast('✅ Check-in — '+timeNow);
+  } else if(!existing.checkOut){
+    DB.set('attendance',attendance.map(a=>a.id===existing.id?{...a,checkOut:timeNow}:a));
+    showToast('👋 Check-out — '+timeNow);
+  } else {showToast('Aaj attendance already complete hai');return}
+  renderEmpHome();
+}
+
+// ════════════════════════════════
+// SAVE VISIT
+// ════════════════════════════════
+function saveVisit(){
+  const client=val('v-client').trim(),purpose=val('v-purpose').trim(),km=parseFloat(val('v-km')||0);
+  if(!client){showToast('⚠️ Client naam dalo');return}
+  if(!purpose){showToast('⚠️ Uddeshya dalo');return}
+  if(!km){showToast('⚠️ Distance dalo');return}
+  DB.push('visits',{id:genId(),empId:currentUser,date:todayDate(),ts:Date.now(),client,purpose,km,duration:parseInt(val('v-dur')||0),contact:val('v-contact').trim(),notes:val('v-notes').trim(),status:getChipVal('v-status-chips')||'Completed',location:gpsAddress||'Unknown',lat:gpsCoords?.lat||null,lng:gpsCoords?.lng||null});
+  if(gpsCoords){const locs=DB.getObj('lastloc');locs[currentUser]={lat:gpsCoords.lat,lng:gpsCoords.lng,acc:gpsCoords.acc,addr:gpsAddress,ts:Date.now()};DB.set('lastloc',locs)}
+  showToast('📍 Visit save ho gaya!');
+  setTimeout(()=>empTab('home'),600);
+}
+
+// ════════════════════════════════
+// SAVE FUEL
+// ════════════════════════════════
+function saveFuel(){
+  const amt=parseFloat(val('f-amt')),pump=val('f-pump').trim(),trip=val('f-trip').trim();
+  if(!pump){showToast('⚠️ Pump naam dalo');return}
+  if(!amt||amt<=0){showToast('⚠️ Amount dalo');return}
+  if(!trip){showToast('⚠️ Trip description dalo');return}
+  const rate=parseFloat(val('f-rate')||1);
+  DB.push('fuels',{id:genId(),empId:currentUser,ts:Date.now(),type:getChipVal('fuel-type-chips')||'Petrol',pump,amount:amt,rate,litres:rate>0?Math.round(amt/rate*100)/100:null,km:parseInt(val('f-km')||0),date:val('f-date')||todayDate(),trip,remarks:val('f-remarks').trim(),status:'Pending'});
+  showToast('⛽ Claim submit ho gaya!');
+  setTimeout(()=>empTab('fuel'),600);
+}
+
+// ════════════════════════════════
+// MANAGER TABS
+// ════════════════════════════════
+function mgrTab(tab){
+  ['home','track','approve','expenses','team'].forEach(t=>document.getElementById('mnav-'+t)?.classList.remove('active'));
+  document.getElementById('mnav-'+tab)?.classList.add('active');
+  if(tab==='home'){showScreen('scr-mgr');renderMgrHome()}
+  else if(tab==='track'){showScreen('scr-mgr-track');renderMgrTrack()}
+  else if(tab==='approve'){showScreen('scr-mgr-approve');renderMgrApprove()}
+  else if(tab==='expenses'){showScreen('scr-mgr-expenses');renderMgrExpenses()}
+  else if(tab==='team'){showScreen('scr-mgr-team');renderMgrTeam()}
+}
+
+function renderMgrHome(){
+  const emps=DB.get('employees'),today=todayDate();
+  const todayAtt=DB.get('attendance').filter(a=>a.date===today);
+  const allVisits=DB.get('visits'),todayVisits=allVisits.filter(v=>v.date===today);
+  const fuels=DB.get('fuels');
+  const pending=fuels.filter(f=>f.status==='Pending');
+  const approvedTotal=fuels.filter(f=>f.status==='Approved').reduce((s,f)=>s+f.amount,0);
+  document.getElementById('mgr-checkin-count').textContent=todayAtt.filter(a=>!a.checkOut).length;
+  document.getElementById('mgr-pending-count').textContent=pending.length;
+  document.getElementById('mgr-visits-count').textContent=todayVisits.length;
+  document.getElementById('mgr-approved-total').textContent='₹'+approvedTotal.toLocaleString('en-IN');
+  const badge=document.getElementById('mgr-badge');
+  badge.style.display=pending.length>0?'flex':'none';badge.textContent=pending.length;
+  const locs=DB.getObj('lastloc');
+  document.getElementById('mgr-attendance-list').innerHTML=emps.length===0
+    ?'<div class="empty-state" style="padding:24px"><div class="empty-sub">Koi employee nahi</div></div>'
+    :emps.map(e=>{
+      const rec=todayAtt.find(a=>a.empId===e.id);
+      const vis=todayVisits.filter(v=>v.empId===e.id).length;
+      const lastLoc=locs[e.id];
+      const locStr=lastLoc?`📍 ${timeSince(lastLoc.ts)} pehle`:'GPS nahi mila';
+      let bb,sub;
+      if(!rec){bb=`<span class="badge badge-red">Absent</span>`;sub='Check-in nahi · '+locStr}
+      else if(!rec.checkOut){bb=`<span class="badge badge-green">In</span>`;sub=rec.checkIn+' se · '+vis+' visits · '+locStr}
+      else{bb=`<span class="badge badge-gray">Done</span>`;sub=rec.checkIn+'–'+rec.checkOut+' · '+vis+' visits'}
+      return `<div class="list-row"><div class="avatar" style="background:${e.color}20;color:${e.color}">${e.avatar}</div><div style="flex:1"><div style="font-size:14px;font-weight:600">${escH(e.name)}</div><div style="font-size:12px;color:var(--gray-5);margin-top:1px">${sub}</div></div>${bb}</div>`;
+    }).join('');
+  const recent=[...allVisits].sort((a,b)=>b.ts-a.ts).slice(0,6);
+  document.getElementById('mgr-recent-visits').innerHTML=recent.length===0
+    ?'<div class="empty-state" style="padding:24px"><div class="empty-sub">Koi visits nahi abhi</div></div>'
+    :recent.map(v=>{const emp=emps.find(e=>e.id===v.empId);return`<div class="list-row"><div style="font-size:20px">📍</div><div style="flex:1"><div style="font-size:14px;font-weight:600">${escH(v.client)}</div><div style="font-size:12px;color:var(--gray-5);margin-top:1px">${emp?escH(emp.name):'?'} · ${fmtDate(v.date)} · ${v.km}km</div></div><span class="${bCls(v.status)}">${v.status}</span></div>`}).join('');
+}
+
+// ════════════════════════════════
+// LIVE GPS TRACKER
+// ════════════════════════════════
+function renderMgrTrack(){
+  const emps=DB.get('employees');
+  const locs=DB.getObj('lastloc');
+  const today=todayDate();
+  const todayAtt=DB.get('attendance').filter(a=>a.date===today);
+  const el=document.getElementById('mgr-track-body');
+  const pinPositions=[{x:22,y:38},{x:55,y:24},{x:74,y:52},{x:37,y:62},{x:62,y:71},{x:15,y:67},{x:48,y:44},{x:82,y:30}];
+
+  let html=`<div style="margin:10px 14px 4px;background:var(--blue-light);border-radius:var(--radius-sm);padding:9px 13px;border:1px solid rgba(26,86,219,.15);font-size:12px;color:var(--blue-dark);font-weight:600;display:flex;align-items:center;gap:8px"><div class="live-dot"></div>Live GPS · Employees ke phone se har 30 sec me update hota hai</div>`;
+
+  const pendingOTPs=DB.getObj('pending_otps');
+  const otpKeys=Object.keys(pendingOTPs).filter(k=>Date.now()<(pendingOTPs[k].ts+5*60*1000));
+  if(otpKeys.length>0){
+    html+=`<div class="card" style="border-color:var(--amber);margin-bottom:6px"><div class="card-header" style="color:var(--amber)">⚠️ Pending Device Approvals (${otpKeys.length})</div><div>`;
+    otpKeys.forEach(empId=>{
+      const emp=emps.find(e=>e.id===empId);
+      const oEntry=pendingOTPs[empId];
+      html+=`<div style="padding:12px 16px;border-bottom:1px solid var(--gray-2)">
+        <div style="display:flex;align-items:center;gap:10px">
+          ${emp?`<div class="avatar" style="width:36px;height:36px;font-size:11px;background:${emp.color}20;color:${emp.color}">${emp.avatar}</div>`:''}
+          <div style="flex:1"><div style="font-size:14px;font-weight:700">${emp?escH(emp.name):'Unknown'} — Nayi Device</div>
+          <div style="font-size:12px;color:var(--gray-5);margin-top:2px">Inhe ye OTP batao:</div>
+          <div style="font-size:30px;font-weight:900;letter-spacing:10px;color:var(--blue);margin:6px 0">${oEntry.otp}</div></div>
+          <button class="btn-sm" style="background:var(--green-light);color:#065f46;border:none" onclick="approveDeviceDirectly('${empId}')">✅ Direct<br>Approve</button>
+        </div>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  }
+
+  html+=`<div class="card" style="padding:0;overflow:hidden">
+    <div class="map-placeholder">
+      <div class="map-grid"></div>
+      <div style="position:absolute;top:8px;left:10px;color:rgba(255,255,255,.35);font-size:10px;font-weight:700;letter-spacing:1px">RAJASTHAN FIELD MAP</div>
+      <div style="position:absolute;bottom:8px;right:10px;color:rgba(255,255,255,.25);font-size:9px">FieldTrack GPS</div>`;
+
+  const activeEmps=emps.filter(e=>locs[e.id]);
+  if(!activeEmps.length){
+    html+=`<div style="text-align:center;color:rgba(255,255,255,.7);font-size:14px;font-weight:600;padding:20px">📡 Koi live location nahi<br><span style="font-size:11px;opacity:.7">Employee login kare tab GPS update hogi</span></div>`;
+  } else {
+    activeEmps.forEach((e,i)=>{
+      const p=pinPositions[i%pinPositions.length];
+      const rec=todayAtt.find(a=>a.empId===e.id);
+      const isActive=rec&&!rec.checkOut;
+      html+=`<div class="emp-pin" style="left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%)" title="${e.name} — ${locs[e.id].addr}">
+        ${isActive?'<div class="emp-pin-pulse"></div>':''}
+        <div class="emp-pin-circle" style="background:${e.color};border-color:${isActive?'#10b981':'#94a3b8'}">
+          <span style="color:#fff;font-size:11px;font-weight:800">${e.avatar}</span>
+        </div>
+        <div class="emp-pin-label">${e.name.split(' ')[0]}</div>
+      </div>`;
+    });
+  }
+
+  html+=`</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;padding:9px 14px;background:var(--gray-1);border-top:1px solid var(--gray-3)">
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gray-7);font-weight:600"><div style="width:9px;height:9px;border-radius:50%;background:var(--green)"></div>Active (checked in)</div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gray-7);font-weight:600"><div style="width:9px;height:9px;border-radius:50%;background:var(--gray-4)"></div>Offline / Checked out</div>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-header">Employee Location Details</div><div>`;
+
+  emps.forEach(e=>{
+    const l=locs[e.id];
+    const rec=todayAtt.find(a=>a.empId===e.id);
+    const isActive=rec&&!rec.checkOut;
+    const todayVisits=DB.get('visits').filter(v=>v.empId===e.id&&v.date===today);
+    const lastV=todayVisits.length>0?todayVisits[todayVisits.length-1]:null;
+    const totalKm=todayVisits.reduce((s,v)=>s+(v.km||0),0);
+    html+=`<div style="padding:12px 16px;border-bottom:1px solid var(--gray-2)">
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div class="avatar" style="width:36px;height:36px;font-size:11px;background:${e.color}20;color:${e.color};flex-shrink:0">${e.avatar}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div style="font-size:14px;font-weight:700">${escH(e.name)}</div>
+            ${isActive?'<span class="badge badge-green" style="font-size:10px">🟢 Active</span>':'<span class="badge badge-gray" style="font-size:10px">Offline</span>'}
+          </div>
+          <div style="font-size:12px;color:var(--gray-6);margin-top:3px">
+            ${l?`📍 ${escH(l.addr)}`:'<span style="color:var(--gray-4)">📡 Location nahi mili — Login karein</span>'}
+          </div>
+          ${l?`<div style="font-size:11px;color:var(--gray-5);margin-top:2px">Updated: ${timeSince(l.ts)} pehle · Accuracy: ±${l.acc||'?'}m</div>`:''}
+          ${lastV?`<div style="font-size:11px;color:var(--gray-6);margin-top:3px">📌 Aakhri visit: ${escH(lastV.client)}</div>`:''}
+          <div style="font-size:11px;color:var(--gray-5);margin-top:2px">Aaj: ${todayVisits.length} visits · ${totalKm}km</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+=`</div></div>`;
+  el.innerHTML=html;
+}
+
+function approveDeviceDirectly(empId){
+  // Manager directly registers device (in real app, uses employee's device ID via push notification)
+  // For demo: clears pending OTP so employee can re-try with OTP
+  const p=DB.getObj('pending_otps');
+  if(p[empId]){
+    // Copy OTP to show it's been approved
+    delete p[empId];DB.set('pending_otps',p);
+  }
+  showToast('✅ Employee ko login karne do — Ab OTP daal ke verify ho sakta hai');
+  renderMgrTrack();
+}
+
+// ════════════════════════════════
+// APPROVE FUELS
+// ════════════════════════════════
+function renderMgrApprove(){
+  const fuels=DB.get('fuels').filter(f=>f.status==='Pending').sort((a,b)=>b.ts-a.ts);
+  const emps=DB.get('employees');
+  const el=document.getElementById('mgr-approve-body');
+  if(!fuels.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">Koi pending claim nahi</div><div class="empty-sub">Sab claims process ho gaye hain</div></div>';return}
+  el.innerHTML=fuels.map(f=>{
+    const emp=emps.find(e=>e.id===f.empId);
+    return `<div class="approve-card" id="ac-${f.id}">
+      <div class="approve-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="width:38px;height:38px;background:${emp?emp.color+'20':'var(--gray-2)'};color:${emp?emp.color:'var(--gray-5)'};font-size:12px">${emp?emp.avatar:'?'}</div>
+          <div><div style="font-size:15px;font-weight:700">${emp?escH(emp.name):'Unknown'}</div><div style="font-size:12px;color:var(--gray-6);margin-top:2px">${fmtDate(f.date)} · ${escH(f.type)} · ${escH(f.pump)}</div></div>
+        </div>
+      </div>
+      <div style="padding:12px 16px">
+        <div class="approve-amount">₹${f.amount.toLocaleString('en-IN')}</div>
+        <div style="font-size:13px;color:var(--gray-6);margin-top:5px">${f.litres?f.litres+'L @ ₹'+f.rate+'/L · ':''}${f.km||0}km · ${escH(f.trip)}</div>
+        ${f.remarks?`<div style="font-size:12px;color:var(--gray-7);margin-top:6px;padding:8px;background:var(--gray-1);border-radius:var(--radius-sm)">${escH(f.remarks)}</div>`:''}
+      </div>
+      <div class="approve-actions">
+        <button class="btn btn-success btn-sm" style="flex:1" onclick="approveFuel('${f.id}')">✅ Approve</button>
+        <button class="btn btn-danger btn-sm" style="flex:1" onclick="rejectFuel('${f.id}')">❌ Reject</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function approveFuel(id){
+  DB.set('fuels',DB.get('fuels').map(f=>f.id===id?{...f,status:'Approved',approvedBy:'Manager',approvedDate:todayDate()}:f));
+  const el=document.getElementById('ac-'+id);
+  if(el){el.style.cssText='opacity:0;transform:translateX(30px);transition:all .3s';setTimeout(()=>el.remove(),300)}
+  showToast('✅ Approved!');updateBadge();
+}
+function rejectFuel(id){
+  const reason=prompt('Reject reason (optional):')||'Manager ne reject kiya';
+  DB.set('fuels',DB.get('fuels').map(f=>f.id===id?{...f,status:'Rejected',rejectedReason:reason}:f));
+  const el=document.getElementById('ac-'+id);
+  if(el){el.style.cssText='opacity:0;transform:translateX(-30px);transition:all .3s';setTimeout(()=>el.remove(),300)}
+  showToast('❌ Rejected');updateBadge();
+}
+function updateBadge(){
+  const n=DB.get('fuels').filter(f=>f.status==='Pending').length;
+  const b=document.getElementById('mgr-badge');
+  b.style.display=n>0?'flex':'none';b.textContent=n;
+  const p=document.getElementById('mgr-pending-count');if(p)p.textContent=n;
+}
+
+// ════════════════════════════════
+// EXPENSES (MANAGER)
+// ════════════════════════════════
+function renderMgrExpenses(){
+  const emps=DB.get('employees');
+  const allFuels=DB.get('fuels').sort((a,b)=>b.ts-a.ts);
+  const allVisits=DB.get('visits').sort((a,b)=>b.ts-a.ts);
+  const el=document.getElementById('mgr-expenses-body');
+  const totalFuel=allFuels.reduce((s,f)=>s+f.amount,0);
+  const approvedFuel=allFuels.filter(f=>f.status==='Approved').reduce((s,f)=>s+f.amount,0);
+  const pendingFuel=allFuels.filter(f=>f.status==='Pending').reduce((s,f)=>s+f.amount,0);
+  const totalKm=allVisits.reduce((s,v)=>s+(v.km||0),0);
+  const activeFilter=window._expFilter||'all';
+
+  let html=`<div class="stat-grid">
+    <div class="stat-card s-blue"><div class="stat-label">Total submitted</div><div class="stat-val blue" style="font-size:18px">₹${totalFuel.toLocaleString('en-IN')}</div></div>
+    <div class="stat-card s-green"><div class="stat-label">Approved</div><div class="stat-val green" style="font-size:18px">₹${approvedFuel.toLocaleString('en-IN')}</div></div>
+    <div class="stat-card s-amber"><div class="stat-label">Pending</div><div class="stat-val amber" style="font-size:18px">₹${pendingFuel.toLocaleString('en-IN')}</div></div>
+    <div class="stat-card"><div class="stat-label">Total km</div><div class="stat-val">${totalKm.toLocaleString('en-IN')}</div></div>
+  </div>
+  <div style="padding:4px 14px 8px"><div class="chip-row">
+    <div class="chip ${activeFilter==='all'?'selected':''}" onclick="setExpFilter('all')">🔢 Sabhi</div>
+    <div class="chip ${activeFilter==='Pending'?'selected':''}" onclick="setExpFilter('Pending')">⏳ Pending</div>
+    <div class="chip ${activeFilter==='Approved'?'selected':''}" onclick="setExpFilter('Approved')">✅ Approved</div>
+    <div class="chip ${activeFilter==='Rejected'?'selected':''}" onclick="setExpFilter('Rejected')">❌ Rejected</div>
+  </div></div>
+
+  <div class="card"><div class="card-header">Employee-wise Summary</div><div>
+  ${emps.map(e=>{
+    const ef=allFuels.filter(f=>f.empId===e.id);
+    const amt=ef.filter(f=>f.status==='Approved').reduce((s,f)=>s+f.amount,0);
+    const pAmt=ef.filter(f=>f.status==='Pending').reduce((s,f)=>s+f.amount,0);
+    const ev=allVisits.filter(v=>v.empId===e.id);
+    const km=ev.reduce((s,v)=>s+(v.km||0),0);
+    return `<div style="padding:12px 16px;border-bottom:1px solid var(--gray-2)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" style="width:34px;height:34px;font-size:11px;background:${e.color}20;color:${e.color}">${e.avatar}</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+            <span style="font-size:13px;font-weight:600">${escH(e.name)}</span>
+            <span style="font-size:15px;font-weight:800;color:var(--green)">₹${amt.toLocaleString('en-IN')}</span>
+          </div>
+          <div style="height:7px;border-radius:4px;background:var(--gray-2)"><div style="height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue) 0%,#60a5fa 100%);width:${totalFuel>0?Math.round(amt/totalFuel*100):0}%"></div></div>
+          <div style="font-size:11px;color:var(--gray-5);margin-top:4px">${ev.length} visits · ${km}km · Pending ₹${pAmt.toLocaleString('en-IN')}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('')}
+  </div></div>
+
+  <div class="card"><div class="card-header">Fuel Claims — ${activeFilter==='all'?'Sabhi':activeFilter}</div><div>`;
+
+  const filtered=activeFilter==='all'?allFuels:allFuels.filter(f=>f.status===activeFilter);
+  if(!filtered.length){html+=`<div class="empty-state" style="padding:24px"><div class="empty-sub">Is category mein koi claim nahi</div></div>`}
+  else filtered.forEach(f=>{
+    const emp=emps.find(e=>e.id===f.empId);
+    html+=`<div style="padding:12px 16px;border-bottom:1px solid var(--gray-2)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="avatar" style="width:32px;height:32px;font-size:11px;background:${emp?emp.color+'20':'var(--gray-2)'};color:${emp?emp.color:'var(--gray-5)'};flex-shrink:0">${emp?emp.avatar:'?'}</div>
+          <div><div style="font-size:13px;font-weight:700">${emp?escH(emp.name):'Unknown'}</div><div style="font-size:11px;color:var(--gray-5)">${fmtDate(f.date)} · ${escH(f.type)} · ${escH(f.pump)}</div></div>
+        </div>
+        <div style="text-align:right"><div style="font-size:17px;font-weight:800">₹${f.amount.toLocaleString('en-IN')}</div><span class="${bCls(f.status)}">${f.status}</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--gray-5);margin-top:5px;margin-left:40px">${f.litres?f.litres+'L @ ₹'+f.rate+'/L · ':''}${f.km||0}km · ${escH(f.trip)}</div>
+      ${f.rejectedReason?`<div style="font-size:11px;color:var(--red);margin-top:4px;margin-left:40px">❌ ${escH(f.rejectedReason)}</div>`:''}
+      ${f.status==='Pending'?`<div style="margin-top:8px;margin-left:40px;display:flex;gap:8px"><button class="btn-sm btn-success" onclick="approveFuel('${f.id}');renderMgrExpenses()">✅ Approve</button><button class="btn-sm btn-danger" onclick="rejectFuel('${f.id}');renderMgrExpenses()">❌ Reject</button></div>`:''}
+    </div>`;
+  });
+  html+=`</div></div>
+
+  <div class="card"><div class="card-header">All Visits</div><div>`;
+  if(!allVisits.length){html+=`<div class="empty-state" style="padding:24px"><div class="empty-sub">Koi visit nahi</div></div>`}
+  else allVisits.slice(0,30).forEach(v=>{
+    const emp=emps.find(e=>e.id===v.empId);
+    html+=`<div style="padding:12px 16px;border-bottom:1px solid var(--gray-2)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="avatar" style="width:32px;height:32px;font-size:11px;background:${emp?emp.color+'20':'var(--gray-2)'};color:${emp?emp.color:'var(--gray-5)'};">${emp?emp.avatar:'?'}</div>
+          <div><div style="font-size:13px;font-weight:700">${escH(v.client)}</div><div style="font-size:11px;color:var(--gray-5)">${emp?escH(emp.name):'?'} · ${fmtDate(v.date)} · ${v.km}km</div></div>
+        </div>
+        <span class="${bCls(v.status)}">${v.status}</span>
+      </div>
+      <div style="font-size:12px;color:var(--gray-6);margin-top:4px;margin-left:40px">🎯 ${escH(v.purpose)}</div>
+      ${v.notes?`<div style="font-size:11px;color:var(--gray-5);margin-top:3px;margin-left:40px">${escH(v.notes)}</div>`:''}
+    </div>`;
+  });
+  if(allVisits.length>30)html+=`<div style="padding:12px 16px;font-size:12px;color:var(--gray-5);text-align:center">... aur ${allVisits.length-30} visits</div>`;
+  html+=`</div></div>`;
+  el.innerHTML=html;
+}
+function setExpFilter(f){window._expFilter=f;renderMgrExpenses()}
+
+// ════════════════════════════════
+// TEAM MANAGEMENT
+// ════════════════════════════════
+function renderMgrTeam(){
+  const emps=DB.get('employees');
+  const pins=DB.getObj('pins');
+  const devs=DB.getObj('emp_devices');
+  const el=document.getElementById('mgr-team-body');
+
+  let html=`<div class="card" style="margin-top:14px"><div class="card-header">🔐 Manager Settings</div>
+    <div style="padding:14px 16px">
+      <div style="font-size:13px;color:var(--gray-7);margin-bottom:12px">Current Manager PIN: <b>${pins['manager']||'1234'}</b></div>
+      <button class="btn btn-outline" onclick="changeManagerPin()" style="max-width:200px">🔑 PIN Change Karo</button>
+    </div>
+  </div>`;
+
+  if(!emps.length){
+    html+=`<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-title">Koi employee nahi</div><div class="empty-sub">+ se nayi employee add karo</div></div>`;
+  } else {
+    html+=`<div class="card"><div class="card-header">Team Members (${emps.length})</div>`;
+    emps.forEach(e=>{
+      const hasPin=!!pins[e.id];
+      const deviceId=devs[e.id];
+      const isThisDevice=deviceId===DEVICE_ID;
+      const visits=DB.get('visits').filter(v=>v.empId===e.id).length;
+      const att=DB.get('attendance').filter(a=>a.empId===e.id).length;
+      html+=`<div class="list-row">
+        <div class="avatar" style="background:${e.color}20;color:${e.color}">${e.avatar}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:700">${escH(e.name)}</div>
+          <div style="font-size:12px;color:var(--gray-6);margin-top:1px">${escH(e.role)} · ${escH(e.zone)}</div>
+          <div style="font-size:11px;margin-top:3px;display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+            <span style="color:var(--gray-4)">${visits} visits · ${att} days</span>
+            ${hasPin?'<span style="color:var(--green);font-weight:700">🔐 PIN set</span>':'<span style="color:var(--amber);font-weight:700">⚠️ No PIN</span>'}
+            ${deviceId?isThisDevice?'<span style="color:var(--blue);font-weight:700">📱 This device</span>':'<span style="color:var(--gray-5);font-weight:700">📱 Registered</span>':'<span style="color:var(--gray-4)">No device</span>'}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex-shrink:0">
+          ${hasPin?`<button onclick="resetEmpPin('${e.id}','${escH(e.name)}')" style="background:var(--amber-light);color:#92400e;border:none;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:11px;font-weight:700">🔄 Reset PIN</button>`:''}
+          ${deviceId?`<button onclick="resetEmpDevice('${e.id}','${escH(e.name)}')" style="background:var(--blue-light);color:var(--blue-dark);border:none;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:11px;font-weight:700">📱 Reset Device</button>`:''}
+          <button onclick="deleteEmployee('${e.id}')" style="background:var(--red-light);color:var(--red);border:none;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:11px;font-weight:700">🗑️ Delete</button>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+  el.innerHTML=html;
+}
+function changeManagerPin(){
+  const newPin=prompt('Naya Manager PIN daalo (4 digits):');
+  if(!newPin)return;
+  if(!/^\d{4}$/.test(newPin)){showToast('⚠️ Sirf 4 digits allowed hain');return}
+  const pins=DB.getObj('pins');pins['manager']=newPin;DB.set('pins',pins);
+  showToast('✅ Manager PIN update ho gaya: '+newPin);
+  renderMgrTeam();
+}
+function resetEmpPin(id,name){
+  if(!confirm(name+' ka PIN reset karna chahte ho? Woh agali baar naya PIN set karega.'))return;
+  const pins=DB.getObj('pins');delete pins[id];DB.set('pins',pins);
+  showToast('🔄 '+name+' ka PIN reset ho gaya');
+  renderMgrTeam();
+}
+function resetEmpDevice(id,name){
+  if(!confirm(name+' ka registered device reset karna chahte ho? Unhe nayi device pe OTP se verify karna padega.'))return;
+  const devs=DB.getObj('emp_devices');delete devs[id];DB.set('emp_devices',devs);
+  showToast('📱 '+name+' ka device reset ho gaya');
+  renderMgrTeam();renderLoginList();
+}
+function addEmployee(){
+  clearF(['ne-name','ne-role','ne-zone']);
+  document.getElementById('add-emp-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('ne-name').focus(),300);
+}
+function closeModal(){document.getElementById('add-emp-modal').classList.remove('open')}
+function saveEmployee(){
+  const name=val('ne-name').trim();
+  if(!name){showToast('⚠️ Naam dalo');return}
+  const colors=['#1a56db','#059669','#d97706','#7c3aed','#dc2626','#0891b2','#065f46'];
+  const emps=DB.get('employees');
+  DB.push('employees',{
+    id:genId(),name,
+    role:val('ne-role').trim()||'Field Agent',
+    zone:val('ne-zone').trim()||'General',
+    avatar:name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2),
+    color:colors[emps.length%colors.length]
+  });
+  closeModal();showToast('👤 '+name+' add ho gaya!');
+  renderMgrTeam();renderLoginList();
+}
+function deleteEmployee(id){
+  if(!confirm('Is employee ko delete karna chahte ho? Unka sara data bhi remove ho jayega.'))return;
+  DB.set('employees',DB.get('employees').filter(e=>e.id!==id));
+  const pins=DB.getObj('pins');delete pins[id];DB.set('pins',pins);
+  const devs=DB.getObj('emp_devices');delete devs[id];DB.set('emp_devices',devs);
+  showToast('Employee remove ho gaya');
+  renderMgrTeam();renderLoginList();
+}
+
+// ════════════════════════════════
+// HELPERS
+// ════════════════════════════════
+function bCls(s){if(s==='Completed'||s==='Approved')return'badge badge-green';if(s==='Pending')return'badge badge-amber';if(s==='Cancelled'||s==='Rejected')return'badge badge-red';return'badge badge-gray'}
+function selectChip(gid,el){document.getElementById(gid).querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));el.classList.add('selected')}
+function getChipVal(gid){const el=document.querySelector('#'+gid+' .chip.selected');return el?el.dataset.val:null}
+function resetChips(gid,def){document.querySelectorAll('#'+gid+' .chip').forEach(c=>c.classList.toggle('selected',c.dataset.val===def))}
+function setFuelRate(){const r={Petrol:106,Diesel:95,CNG:79};const el=document.getElementById('f-rate');if(el)el.value=r[getChipVal('fuel-type-chips')]||100;calcLitres()}
+function calcLitres(){const a=parseFloat(document.getElementById('f-amt')?.value)||0,r=parseFloat(document.getElementById('f-rate')?.value)||1,el=document.getElementById('f-litres-out');if(el)el.textContent=(a>0&&r>0)?Math.round(a/r*100)/100+'L':'— L'}
+function val(id){return document.getElementById(id)?.value||''}
+function clearF(ids){ids.forEach(id=>{const el=document.getElementById(id);if(el)el.value=''})}
+function todayDate(){return new Date().toISOString().slice(0,10)}
+function todayFmt(){return new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function fmtDate(d){if(!d)return'';try{return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d}}
+function escH(s){if(s==null)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function timeSince(ts){const m=Math.round((Date.now()-ts)/60000);if(m<1)return'abhi';if(m<60)return m+' min';if(m<1440)return Math.round(m/60)+' ghante';return Math.round(m/1440)+' din'}
+let toastTimer;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+
+// ════════════════════════════════
+// INIT
+// ════════════════════════════════
+window._expFilter='all';
+renderLoginList();
+</script>
+</body>
+</html>
